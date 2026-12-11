@@ -1,629 +1,1331 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Lịch Học Kỳ 1 – 2026</title>
-
-    <!-- Manifest cho PWA (cần thiết cho iOS push) -->
-    <link rel="manifest" href="manifest.json" />
-
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
-    <style>
-        /* ===== VARIABLES ===== */
-        :root {
-            --bg-body: #f3f4f6;
-            --bg-card: #ffffff;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border: #e5e7eb;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-
-            --tag-uni: #dbeafe; --tag-uni-text: #1e40af;
-            --tag-goal: #fef3c7; --tag-goal-text: #92400e;
-            --tag-health: #d1fae5; --tag-health-text: #065f46;
-            --tag-money: #fce7f3; --tag-money-text: #9d174d;
-            --tag-other: #e0e7ff; --tag-other-text: #3730a3;
-
-            --dot-uni: #3b82f6; --dot-goal: #f59e0b;
-            --dot-health: #10b981; --dot-money: #ec4899; --dot-other: #6366f1;
-        }
-
-        [data-theme="dark"] {
-            --bg-body: #0f172a; --bg-card: #1e293b;
-            --text-main: #f1f5f9; --text-muted: #94a3b8;
-            --border: #334155; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
-            --tag-uni: #1e3a5f; --tag-uni-text: #93c5fd;
-            --tag-goal: #451a03; --tag-goal-text: #fcd34d;
-            --tag-health: #064e3b; --tag-health-text: #6ee7b7;
-            --tag-money: #4c0519; --tag-money-text: #f9a8d4;
-            --tag-other: #1e1b4b; --tag-other-text: #a5b4fc;
-        }
-
-        /* ===== RESET & SAFARI FIXES ===== */
-        * {
-            margin: 0; padding: 0; box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        
-        body {
-            background: var(--bg-body); color: var(--text-main);
-            display: flex; flex-direction: column;
-            height: 100vh; height: 100dvh;
-            overflow: hidden;
-            transition: background 0.3s, color 0.3s;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            padding-left: env(safe-area-inset-left);
-            padding-right: env(safe-area-inset-right);
-        }
-
-        /* ===== HEADER ===== */
-        header {
-            background: var(--bg-card); padding: 14px 20px;
-            border-bottom: 1px solid var(--border); display: flex;
-            justify-content: space-between; align-items: center; flex-shrink: 0; gap: 8px;
-        }
-        .header-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .header-title i { color: var(--primary); }
-        .header-actions { display: flex; align-items: center; gap: 4px; }
-        .header-actions button {
-            background: transparent; border: none; cursor: pointer; color: var(--text-muted);
-            padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500;
-            display: flex; align-items: center; gap: 6px;
-            -webkit-appearance: none;
-        }
-        .header-actions button:active { opacity: 0.7; }
-        .header-actions .btn-primary { background: var(--primary); color: #fff; border-radius: 20px; padding: 8px 16px; }
-        .header-actions .btn-danger { color: #ef4444; }
-
-        /* ===== MAIN LAYOUT ===== */
-        .main-layout { display: flex; flex: 1; overflow: hidden; }
-
-        /* ===== CALENDAR SECTION ===== */
-        .calendar-section {
-            flex: 1.5; padding: 20px; display: flex; flex-direction: column;
-            overflow-y: auto; -webkit-overflow-scrolling: touch;
-        }
-        .calendar-card {
-            background: var(--bg-card); border-radius: 16px; padding: 20px;
-            box-shadow: var(--shadow); max-width: 820px; width: 100%; margin: 0 auto;
-        }
-        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .month-title { font-size: 20px; font-weight: 700; text-transform: capitalize; }
-        .month-nav { display: flex; gap: 8px; }
-        .month-nav button {
-            background: var(--bg-body); border: none; border-radius: 10px; width: 44px; height: 44px;
-            cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center;
-        }
-
-        .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: 600; color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
-        .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-
-        .day-box {
-            aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column;
-            align-items: center; justify-content: flex-start; padding: 8px 4px;
-            cursor: pointer; font-weight: 500; font-size: 15px; border: 2px solid transparent; background: transparent;
-        }
-        .day-box.empty { pointer-events: none; }
-        .day-box.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35); border-color: var(--primary); }
-        .day-box.today { border-color: var(--primary); }
-        .day-box .day-number { font-size: 16px; font-weight: 600; }
-        .day-box.active .day-number { color: #fff; }
-
-        .event-dots { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; justify-content: center; }
-        .dot { width: 6px; height: 6px; border-radius: 50%; }
-        .dot-uni { background: var(--dot-uni); } .dot-goal { background: var(--dot-goal); }
-        .dot-health { background: var(--dot-health); } .dot-money { background: var(--dot-money); } .dot-other { background: var(--dot-other); }
-        .day-box.active .dot { border: 1px solid rgba(255,255,255,0.5); }
-
-        /* ===== AGENDA SECTION ===== */
-        .agenda-section {
-            flex: 1; background: var(--bg-card); border-left: 1px solid var(--border);
-            display: flex; flex-direction: column; min-width: 320px; max-width: 420px;
-        }
-        .agenda-header {
-            padding: 20px; border-bottom: 1px solid var(--border); display: flex;
-            justify-content: space-between; align-items: center;
-        }
-        .agenda-date { font-size: 18px; font-weight: 700; }
-        .agenda-date small { font-weight: 400; font-size: 14px; color: var(--text-muted); display: block; margin-top: 2px; }
-        
-        .agenda-list {
-            flex: 1; overflow-y: auto; padding: 16px 20px 24px; display: flex;
-            flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch;
-        }
-        .agenda-card {
-            padding: 16px; border-radius: 12px; border: 1px solid var(--border);
-            display: flex; flex-direction: column; gap: 8px; position: relative; background: var(--bg-body);
-        }
-        .agenda-card.uni { background: var(--tag-uni); border-color: transparent; }
-        .agenda-card.goal { background: var(--tag-goal); border-color: transparent; }
-        .agenda-card.health { background: var(--tag-health); border-color: transparent; }
-        .agenda-card.money { background: var(--tag-money); border-color: transparent; }
-        .agenda-card.other { background: var(--tag-other); border-color: transparent; }
-
-        .ag-time { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; opacity: 0.8; }
-        .ag-title { font-size: 16px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; line-height: 1.4; }
-        
-        .ag-details { font-size: 13px; color: var(--text-main); opacity: 0.85; margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
-        .ag-details span { display: flex; align-items: center; gap: 8px; }
-        .ag-details i { width: 14px; text-align: center; opacity: 0.7; }
-
-        .ag-delete {
-            position: absolute; top: 12px; right: 12px; cursor: pointer; color: #9ca3af;
-            font-size: 16px; padding: 8px;
-        }
-        .ag-delete:active { color: #ef4444; }
-
-        .empty-state { text-align: center; color: var(--text-muted); padding: 40px 0; }
-        .empty-state i { font-size: 44px; color: #d1d5db; margin-bottom: 12px; }
-
-        /* ===== MODAL ===== */
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); display: none;
-            align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px);
-            padding: 20px;
-        }
-        .modal {
-            background: var(--bg-card); width: 100%; max-width: 440px; border-radius: 20px;
-            padding: 24px; animation: modalIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-        }
-        @keyframes modalIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
-        
-        .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; font-size: 14px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
-        
-        .form-group input, .form-group select {
-            width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
-            outline: none; background: var(--bg-body); color: var(--text-main);
-            font-size: 16px !important;
-            -webkit-appearance: none;
-        }
-        
-        .select-wrapper { position: relative; }
-        .select-wrapper::after {
-            content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900;
-            position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-            color: var(--text-muted); pointer-events: none; font-size: 12px;
-        }
-
-        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
-        .modal-actions button {
-            padding: 12px 20px; border: none; border-radius: 12px; font-weight: 600; font-size: 15px;
-            -webkit-appearance: none; cursor: pointer; flex: 1;
-        }
-        .btn-cancel { background: var(--bg-body); color: var(--text-main); }
-        .btn-save { background: var(--primary); color: #fff; }
-
-        /* ===== TOAST ===== */
-        .toast {
-            position: fixed; bottom: calc(30px + env(safe-area-inset-bottom));
-            left: 50%; transform: translateX(-50%) translateY(80px);
-            background: #1f2937; color: #fff; padding: 14px 28px; border-radius: 30px; font-size: 14px; font-weight: 500;
-            z-index: 2000; opacity: 0; transition: all 0.35s ease; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); white-space: nowrap;
-        }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .toast.error { background: #dc2626; }
-        .hidden-input { display: none; }
-
-        /* ===== MOBILE RESPONSIVE ===== */
-        @media (max-width: 820px) {
-            .main-layout { flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-            .calendar-section { flex: none; padding: 16px 12px 0 12px; }
-            .calendar-card { padding: 16px; border-radius: 16px; }
-            .day-box { padding: 4px 2px; }
-            .day-box .day-number { font-size: 15px; }
-            
-            .agenda-section { border-left: none; max-width: 100%; border-top: 1px solid var(--border); flex: 1; margin-top: 16px; background: transparent; }
-            .agenda-header { padding: 16px 16px 8px; border-bottom: none; }
-            .agenda-list { padding: 8px 16px 40px; }
-            
-            .header-actions span { display: none; }
-            .header-actions .btn-primary span { display: inline; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siêu Thời Khóa Biểu HK2 (2026–2027) • Trần Minh Chuyên</title>
+  <!-- Google Font: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-panel {
+      animation: scaleIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.96) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-    <header>
-        <div class="header-title"><i class="fa-regular fa-calendar-check"></i><span>Lịch Trình</span></div>
-        <div class="header-actions">
-            <button onclick="exportData()"><i class="fa-solid fa-download"></i> <span>Xuất</span></button>
-            <button onclick="document.getElementById('importInput').click()"><i class="fa-solid fa-upload"></i> <span>Nhập</span></button>
-            <input type="file" id="importInput" class="hidden-input" accept=".json" onchange="importData(event)" />
-            <button onclick="clearAll()" class="btn-danger"><i class="fa-regular fa-trash-can"></i> <span>Xóa</span></button>
-            <button onclick="toggleTheme()"><i class="fa-regular fa-moon" id="themeIcon"></i></button>
-        </div>
-    </header>
-
-    <div class="main-layout">
-        <div class="calendar-section">
-            <div class="calendar-card">
-                <div class="calendar-header">
-                    <div class="month-title" id="monthTitle">Tháng 9, 2026</div>
-                    <div class="month-nav">
-                        <button onclick="changeMonth(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-                        <button onclick="changeMonth(1)"><i class="fa-solid fa-chevron-right"></i></button>
-                    </div>
-                </div>
-                <div class="weekdays">
-                    <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
-                </div>
-                <div class="days-grid" id="daysGrid"></div>
+  <!-- ==================== HEADER ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Student Info -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                Siêu Thời Khóa Biểu HK2 (2026–2027)
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Phương án 2 • 8 môn • 21 TC
+              </span>
             </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              <strong class="text-slate-700">Trần Minh Chuyên</strong> • Lớp <span class="font-mono font-semibold text-slate-700">D26CQCI01-N</span> • Kỹ sư IoT (PTITHCM) • Học phí: <strong class="text-slate-700">22.995.000 VNĐ</strong>
+            </p>
+          </div>
         </div>
 
-        <div class="agenda-section">
-            <div class="agenda-header">
-                <div class="agenda-date" id="selectedDateDisplay"></div>
-                <button class="btn-primary" style="padding: 8px 16px; border-radius: 12px; background: var(--primary); color: white; border:none; font-weight: 600;" onclick="openModal()">
-                    <i class="fa-solid fa-plus"></i> Thêm
-                </button>
-            </div>
-            <div class="agenda-list" id="agendaList"></div>
+        <!-- Right Controls: View Mode Switcher + Checklist Button -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- 3 View Modes -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200" role="tablist" aria-label="Chế độ xem">
+            <button id="btn-view-week" onclick="switchView('week')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+              Tuần
+            </button>
+            <button id="btn-view-day" onclick="switchView('day')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+              Ngày
+            </button>
+            <button id="btn-view-month" onclick="switchView('month')" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all cursor-pointer">
+              Tháng
+            </button>
+          </div>
+
+          <!-- UIS Checklist Button -->
+          <button onclick="openChecklistModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>Checklist ĐKMH (12/12)</span>
+            <span id="checklist-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-white/20 text-white">0/8</span>
+          </button>
         </div>
+      </div>
+
+      <!-- Quick Jump & Layer Filters Bar -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Quick Jump Buttons -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1 shrink-0">Nhảy nhanh:</span>
+          <button onclick="quickJump('dkmh')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition cursor-pointer">
+            Mốc ĐKMH (12/12/26)
+          </button>
+          <button onclick="quickJump('gd1')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+            GĐ 1 - Nhàn (22/02/27)
+          </button>
+          <button onclick="quickJump('tnly')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200 transition cursor-pointer">
+            Đợt TN Vật lý (30/03/27)
+          </button>
+          <button onclick="quickJump('gd2')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+            GĐ 2 - Cao điểm (19/04/27)
+          </button>
+          <button onclick="quickJump('thtin')" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200 transition cursor-pointer">
+            Đợt TH Tin học (19/05/27)
+          </button>
+        </div>
+
+        <!-- Layer Toggles -->
+        <div class="flex flex-wrap items-center gap-1.5" id="layer-toggles">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Lớp hiển thị:</span>
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- Navigation & Context Bar -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate(-1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 transition cursor-pointer" title="Trước">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <button onclick="navigate(1)" class="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 active:scale-95 text-slate-700 transition cursor-pointer" title="Sau">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+        <div class="ml-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="nav-title" class="text-base sm:text-lg font-bold text-slate-900">...</h2>
+            <span id="nav-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+          </div>
+          <p id="nav-subtitle" class="text-xs text-slate-500">...</p>
+        </div>
+      </div>
+
+      <!-- Dynamic Quick Stats -->
+      <div id="stats-bar" class="flex flex-wrap items-center gap-2">
+        <!-- Rendered by JS -->
+      </div>
     </div>
 
-    <!-- MODAL -->
-    <div class="modal-overlay" id="eventModal">
-        <div class="modal">
-            <h2><i class="fa-regular fa-calendar-plus"></i> Thêm lịch trình</h2>
-            <div class="form-group">
-                <label>Tên môn học / Sự kiện</label>
-                <input type="text" id="evTitle" placeholder="VD: Giải tích 1" autocomplete="off" />
-            </div>
-            <div class="form-group">
-                <label>Thời gian (VD: 13:00 hoặc 13:00 - 16:35)</label>
-                <input type="text" id="evTime" placeholder="VD: 13:00 - 16:35" autocomplete="off" />
-            </div>
-            <div class="form-group">
-                <label>Phân loại</label>
-                <div class="select-wrapper">
-                    <select id="evType">
-                        <option value="uni">📚 Môn Đại Học</option>
-                        <option value="goal">🎯 Kỹ năng & Mục tiêu</option>
-                        <option value="health">🏃 Sức khỏe</option>
-                        <option value="money">💰 Tài chính</option>
-                        <option value="other">🎨 Khác</option>
-                    </select>
-                </div>
-            </div>
-            <div class="form-group">
-                <label>Lớp / Nhóm (Tùy chọn)</label>
-                <input type="text" id="evGroup" placeholder="VD: 04" autocomplete="off" />
-            </div>
-            <div class="form-group">
-                <label>Phòng học (Tùy chọn)</label>
-                <input type="text" id="evRoom" placeholder="VD: 2A27" autocomplete="off" />
-            </div>
-
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeModal()">Đóng</button>
-                <button class="btn-save" onclick="saveEvent()">Lưu lại</button>
-            </div>
-        </div>
+    <!-- Main View Container -->
+    <div id="view-container" class="w-full">
+      <!-- Week / Day / Month rendered here -->
     </div>
+  </main>
 
-    <div class="toast" id="toast"></div>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    Lịch tối ưu cho KTX PTITHCM • Học sáng – Làm chiều cố định (Thứ 4, Thứ 6, Thứ 7: 13:00–17:30) – Tối về KTX ăn ngủ sớm trước 23:00.
+  </footer>
 
-    <script>
-        let db = {};
-        
-        const SAMPLE_DATA = {
-            "2026-09-07": [{ title: "Giải tích 1 (BAS1203)", time: "13:00 - 16:35", type: "uni", nhóm: "04", phòng: "2E27-2E27" }],
-            "2026-09-08": [{ title: "Giáo dục thể chất 1 (BAS1106)", time: "13:00 - 16:35", type: "uni", nhóm: "04", phòng: "SANTRG1-san truong 1" }],
-            "2026-09-12": [{ title: "Triết học Mác - Lênin (BAS1150)", time: "07:00 - 10:35", type: "uni", nhóm: "12", phòng: "2A27-2A27" }]
-        };
+  <!-- ==================== MODAL: EVENT DETAIL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs modal-backdrop" onclick="closeModalOnBackdrop(event, 'detail-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 modal-panel">
+      <div id="detail-header" class="px-5 py-4 flex items-start justify-between gap-3 border-b border-slate-100">
+        <div>
+          <span id="detail-tag" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5"></span>
+          <h3 id="detail-title" class="text-lg font-extrabold text-slate-900"></h3>
+        </div>
+        <button onclick="closeModal('detail-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="detail-body" class="p-5 space-y-3 text-sm text-slate-700">
+        <!-- Populated by JS -->
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button onclick="closeModal('detail-modal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition cursor-pointer">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
 
-        let currentDate = new Date(2026, 8, 4);
-        let selectedDateStr = "2026-09-04";
+  <!-- ==================== MODAL: CHECKLIST ĐKMH UIS ==================== -->
+  <div id="checklist-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs modal-backdrop" onclick="closeModalOnBackdrop(event, 'checklist-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200 modal-panel">
+      <div class="px-5 py-4 bg-gradient-to-r from-rose-600 to-indigo-600 text-white flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold">Checklist ĐKMH trên uis.ptithcm.edu.vn (Mở cổng 12/12/2026)</h3>
+          <p class="text-xs text-white/85 mt-0.5">Xếp sẵn theo thứ tự ưu tiên bấm giật slot • Tự động lưu trạng thái tick trên trình duyệt</p>
+        </div>
+        <button onclick="closeModal('checklist-modal')" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-        const TYPE_ICONS = { uni: 'fa-book-open', goal: 'fa-bullseye', health: 'fa-heart-pulse', money: 'fa-coins', other: 'fa-puzzle-piece' };
-        const TYPE_CLASSES = { uni: 'uni', goal: 'goal', health: 'health', money: 'money', other: 'other' };
+      <div class="px-5 py-3 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <strong>Mẹo thao tác nhanh:</strong> Giữ bộ lọc lớp <span class="font-mono font-bold">D26CQCI01-N</span> tích trước các môn ưu tiên <strong>1, 2, 4, 5</strong> → Chuyển bộ lọc sang <strong>"CTĐT kế hoạch"</strong> tích tiếp <strong>3, 6, 7</strong> → Bấm <strong>Lưu đăng ký</strong> ngay!
+        </div>
+        <button onclick="resetChecklist()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-semibold hover:bg-amber-100 transition cursor-pointer">
+          Đặt lại tick
+        </button>
+      </div>
 
-        function loadData() {
-            try {
-                const raw = localStorage.getItem('calendar_month_data');
-                if (raw) { const parsed = JSON.parse(raw); if (typeof parsed === 'object' && Object.keys(parsed).length) { db = parsed; return true; } }
-            } catch (_) {} return false;
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5" id="checklist-items">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <span id="checklist-summary" class="text-sm font-bold text-slate-700">Đã hoàn thành: 0/8 môn</span>
+        <button onclick="closeModal('checklist-modal')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition cursor-pointer">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU CHÍNH XÁC 100% CHO HK2 (2026–2027)
+    // =========================================================================
+    const SEM_START = '2027-02-22'; // Thứ 2, Tuần 1
+    const SEM_END   = '2027-06-06'; // Chủ nhật, Tuần 15 (ngày học cuối: 05/06/2027)
+    const GD2_START = '2027-04-12'; // Thứ 2, Tuần 8 (Bắt đầu GĐ 2)
+
+    const COURSES = [
+      {
+        id: 'BAS1224',
+        priority: 1,
+        priorityLabel: 'Ưu tiên bấm 1',
+        code: 'BAS1224',
+        name: 'Vật lý 1 và thí nghiệm',
+        group: '01',
+        subGroup: '01',
+        uisClass: 'D26CQCI01-N',
+        filterType: 'Lọc theo lớp D26CQCI01-N',
+        credits: 4,
+        slots: 30,
+        note: 'Ít chỗ nhất (chỉ 30 slot). Bắt buộc giật Tổ 01 để hoàn thành 4 buổi thí nghiệm chiều Thứ 3 trước tháng 5 cao điểm. Bắt buộc tham gia 100% bài thí nghiệm mới được dự thi cuối kỳ.',
+        scheduleText: 'LT: Thứ 5 (07:00–10:40, 25/02–20/05) • TH: Thứ 3 (13:00–16:40, 30/03–20/04)',
+        sessions: [
+          { type: 'lecture', dow: 4, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-02-25', to: '2027-05-20', label: 'Lý thuyết' },
+          { type: 'lab', dow: 2, start: '13:00', end: '16:40', periods: 'Tiết 7–10', from: '2027-03-30', to: '2027-04-20', label: 'Thí nghiệm (TH)' },
+        ],
+      },
+      {
+        id: 'INT1155',
+        priority: 2,
+        priorityLabel: 'Ưu tiên bấm 2',
+        code: 'INT1155',
+        name: 'Tin học cơ sở 2',
+        group: '06',
+        subGroup: '02',
+        uisClass: 'D26CQCI01-N',
+        filterType: 'Lọc theo lớp D26CQCI01-N',
+        credits: 2,
+        slots: 40,
+        note: 'Bắt buộc chọn Tổ 02 (TH sáng Thứ 4 ngày 19/05 & 26/05) để nối tiếp ngay sau khi Giải tích 2 kết thúc (12/05), tránh trùng lịch. Môn xương sống lập trình C/C++ của ngành IoT.',
+        scheduleText: 'LT: Thứ 3 (07:00–10:40, 20/04–25/05) • TH: Thứ 4 (07:00–10:40, 19/05 & 26/05)',
+        sessions: [
+          { type: 'lecture', dow: 2, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-04-20', to: '2027-05-25', label: 'Lý thuyết' },
+          { type: 'lab', dow: 3, start: '07:00', end: '10:40', periods: 'Tiết 1–4', exactDates: ['2027-05-19', '2027-05-26'], label: 'Thực hành (TH)' },
+        ],
+      },
+      {
+        id: 'BAS1204',
+        priority: 3,
+        priorityLabel: 'Ưu tiên bấm 3',
+        code: 'BAS1204',
+        name: 'Giải tích 2',
+        group: '01',
+        subGroup: '—',
+        uisClass: 'D26CQAT01-N',
+        filterType: 'Đổi bộ lọc CTĐT kế hoạch',
+        credits: 3,
+        slots: 60,
+        note: 'Nhóm ghép sang lớp D26CQAT01-N để dời từ chiều lên sáng Thứ 4, giải phóng hoàn toàn Chiều Thứ 4 cho ca đi làm cố định 13:00–17:30.',
+        scheduleText: 'LT: Thứ 4 (07:00–10:40, 24/02–12/05)',
+        sessions: [
+          { type: 'lecture', dow: 3, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-02-24', to: '2027-05-12', label: 'Lý thuyết' },
+        ],
+      },
+      {
+        id: 'BAS1226',
+        priority: 4,
+        priorityLabel: 'Ưu tiên bấm 4',
+        code: 'BAS1226',
+        name: 'Xác suất thống kê',
+        group: '01',
+        subGroup: '—',
+        uisClass: 'D26CQCI01-N',
+        filterType: 'Lọc theo lớp D26CQCI01-N',
+        credits: 2,
+        slots: 60,
+        note: 'Học sáng Thứ 7 (07:00–10:40), về KTX nghỉ trưa 2 tiếng 20 phút rồi đi làm ca chiều cố định 13:00–17:30.',
+        scheduleText: 'LT: Thứ 7 (07:00–10:40, 17/04–05/06)',
+        sessions: [
+          { type: 'lecture', dow: 6, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-04-17', to: '2027-06-05', label: 'Lý thuyết' },
+        ],
+      },
+      {
+        id: 'SKD1108',
+        priority: 5,
+        priorityLabel: 'Ưu tiên bấm 5',
+        code: 'SKD1108',
+        name: 'Phương pháp luận NCKH',
+        group: '05',
+        subGroup: '—',
+        uisClass: 'D26CQCI01-N',
+        filterType: 'Lọc theo lớp D26CQCI01-N',
+        credits: 2,
+        slots: 65,
+        note: 'Mở riêng cho lớp D26CQCI01-N vào sáng Thứ 6, giúp giải phóng Chiều Thứ 6 cho ca làm cố định.',
+        scheduleText: 'LT: Thứ 6 (07:00–10:40, 16/04–21/05)',
+        sessions: [
+          { type: 'lecture', dow: 5, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-04-16', to: '2027-05-21', label: 'Lý thuyết' },
+        ],
+      },
+      {
+        id: 'BAS1151',
+        priority: 6,
+        priorityLabel: 'Ưu tiên bấm 6',
+        code: 'BAS1151',
+        name: 'Kinh tế chính trị Mác - Lênin',
+        group: '03',
+        subGroup: '—',
+        uisClass: 'D26CQVT02-N',
+        filterType: 'Đổi bộ lọc CTĐT kế hoạch',
+        credits: 2,
+        slots: 160,
+        note: 'Dời từ chiều Thứ 6 về chiều Thứ 2 (lớp D26CQVT02-N, 160 chỗ rất rộng rãi) để giữ trống Chiều Thứ 6 đi làm cố định.',
+        scheduleText: 'LT: Thứ 2 (13:00–16:40, 12/04–31/05)',
+        sessions: [
+          { type: 'lecture', dow: 1, start: '13:00', end: '16:40', periods: 'Tiết 7–10', from: '2027-04-12', to: '2027-05-31', label: 'Lý thuyết' },
+        ],
+      },
+      {
+        id: 'BAS1107',
+        priority: 7,
+        priorityLabel: 'Ưu tiên bấm 7',
+        code: 'BAS1107',
+        name: 'Giáo dục thể chất 2',
+        group: '42',
+        subGroup: '01',
+        uisClass: 'D26CQDK03-N',
+        filterType: 'Đổi bộ lọc CTĐT kế hoạch',
+        credits: 2,
+        slots: 64,
+        note: 'Học sáng Thứ 3 và kết thúc ngày 13/04, khớp hoàn hảo 1 tuần trước khi Tin học cơ sở 2 bắt đầu vào sáng Thứ 3 (20/04). Không tính vào GPA & khung sàn 16 TC.',
+        scheduleText: 'LT: Thứ 3 (07:00–08:40, 23/02) • TH: Thứ 3 (07:00–10:40, 02/03–13/04)',
+        sessions: [
+          { type: 'lecture', dow: 2, start: '07:00', end: '08:40', periods: 'Tiết 1–2', exactDates: ['2027-02-23'], label: 'Lý thuyết (1 buổi)' },
+          { type: 'lab', dow: 2, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-03-02', to: '2027-04-13', label: 'Thực hành (TH)' },
+        ],
+      },
+      {
+        id: 'BAS1157',
+        priority: 8,
+        priorityLabel: 'Trường gán sẵn',
+        code: 'BAS1157',
+        name: 'Tiếng Anh (Course 1)',
+        group: '13',
+        subGroup: '—',
+        uisClass: 'D26CQCI01-N',
+        filterType: 'Trường tự gán sẵn (chỉ kiểm tra)',
+        credits: 4,
+        slots: 60,
+        note: 'Học viện tự động xếp sẵn cho lớp D26CQCI01-N. Kiểm tra lại trên UIS xem đúng Nhóm 13 chưa để đảm bảo không trùng các môn khác.',
+        scheduleText: 'T2 (07:00–10:40, 12/04–31/05) • T5 (13:00–16:40, 15/04–03/06)',
+        sessions: [
+          { type: 'lecture', dow: 1, start: '07:00', end: '10:40', periods: 'Tiết 1–4', from: '2027-04-12', to: '2027-05-31', label: 'Buổi 1' },
+          { type: 'lecture', dow: 4, start: '13:00', end: '16:40', periods: 'Tiết 7–10', from: '2027-04-15', to: '2027-06-03', label: 'Buổi 2' },
+        ],
+      },
+    ];
+
+    const MILESTONES = [
+      { date: '2026-12-12', title: 'Mở cổng ĐKMH đợt chính', detail: 'Mở cổng đăng ký môn học đợt chính trên uis.ptithcm.edu.vn từ 12/12 đến 20/12/2026. Bấm chọn đúng 8 nhóm theo Checklist!' },
+      { date: '2026-12-20', title: 'Hạn chót sửa/xóa môn đợt chính', detail: 'Ngày cuối cùng được tự do thêm, sửa, xóa nhóm lớp trên UIS. Hãy kiểm tra thật kỹ trước 23:59.' },
+      { date: '2026-12-25', title: 'ĐKMH bổ sung Khóa 2026', detail: 'Cổng mở 00:00–23:59 cho Khóa 2026 đăng ký thêm mới. LƯU Ý: Hệ thống khóa nút xóa/sửa lớp.' },
+      { date: '2027-01-18', title: 'Xem TKB chính thức trên UIS', detail: 'Đăng nhập uis.ptithcm.edu.vn kiểm tra phòng học, tuần học và lịch thí nghiệm chính thức.' },
+      { date: '2027-01-20', title: 'Bắt đầu đóng học phí HK2', detail: 'Thanh toán học phí HK2 dự kiến 22.995.000 VNĐ qua mã QR trên UIS / S-Link đúng hạn để tránh bị trừ điểm rèn luyện.' },
+      { date: '2027-02-22', title: 'Khai giảng HK2 – GĐ 1 (Nhàn)', detail: 'Bắt đầu Tuần 1 HK2. Giai đoạn 1 chỉ học 3 môn (GDTC 2, Giải tích 2, Vật lý 1) và có tới 4 sáng ngủ nướng/tuần.' },
+      { date: '2027-04-12', title: 'Bắt đầu GĐ 2 (Cao điểm 7 môn)', detail: 'Bước vào giai đoạn cuốn chiếu 7 môn. Giữ nguyên 3 ca đi làm cố định chiều Thứ 4, Thứ 6, Thứ 7 (13:00–17:30).' },
+    ];
+
+    const LAYERS = [
+      { key: 'lecture', label: 'Học Lý thuyết', dot: 'bg-indigo-600', activeClass: 'bg-indigo-50 text-indigo-800 border-indigo-300' },
+      { key: 'lab', label: 'Thực hành / TN', dot: 'bg-rose-600', activeClass: 'bg-rose-50 text-rose-800 border-rose-300' },
+      { key: 'work', label: 'Đi làm 13h–17h30', dot: 'bg-amber-500', activeClass: 'bg-amber-50 text-amber-800 border-amber-300' },
+      { key: 'ktx', label: 'KTX & Tự học', dot: 'bg-emerald-500', activeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+      { key: 'milestone', label: 'Mốc học vụ', dot: 'bg-red-600', activeClass: 'bg-red-50 text-red-800 border-red-300' },
+    ];
+
+    // =========================================================================
+    // 2. STATE & DATE HELPERS
+    // =========================================================================
+    const state = {
+      view: 'week', // 'week' | 'day' | 'month'
+      currentDate: '2027-04-19', // Mặc định: Tuần 9 (GĐ 2 - Cao điểm, đầy đủ 7 môn + 3 ca làm)
+      layers: {
+        lecture: true,
+        lab: true,
+        work: true,
+        ktx: true,
+        milestone: true,
+      },
+      checklist: JSON.parse(localStorage.getItem('ptit_hk2_checklist_v1') || '{}'),
+    };
+
+    const DOW_NAMES = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+    const DOW_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatVN(str) {
+      const [y, m, d] = str.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatShortVN(str) {
+      const [, m, d] = str.split('-');
+      return `${d}/${m}`;
+    }
+
+    function addDays(str, n) {
+      const dt = parseDate(str);
+      dt.setDate(dt.getDate() + n);
+      return formatDate(dt);
+    }
+
+    // 1 = Mon ... 7 = Sun
+    function getIsoDow(str) {
+      const d = parseDate(str).getDay();
+      return d === 0 ? 7 : d;
+    }
+
+    function getMonday(str) {
+      const dow = getIsoDow(str);
+      return addDays(str, -(dow - 1));
+    }
+
+    function getHK2WeekNumber(str) {
+      const diffMs = parseDate(str) - parseDate(SEM_START);
+      const diffDays = Math.floor(diffMs / 86400000);
+      if (diffDays < 0) return null;
+      const w = Math.floor(diffDays / 7) + 1;
+      return w >= 1 && w <= 15 ? w : null;
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    // =========================================================================
+    // 3. EVENT GENERATOR CHO TỪNG NGÀY
+    // =========================================================================
+    function getEventsForDate(dateStr) {
+      const events = [];
+      const dow = getIsoDow(dateStr); // 1..7
+
+      // 1) Mốc học vụ
+      MILESTONES.forEach(m => {
+        if (m.date === dateStr) {
+          events.push({
+            id: `ms-${m.date}`,
+            layer: 'milestone',
+            slot: 'milestone',
+            title: m.title,
+            timeText: 'Cả ngày',
+            start: '06:00',
+            end: '06:45',
+            detail: m.detail,
+            dateStr,
+          });
         }
-        function saveData() { localStorage.setItem('calendar_month_data', JSON.stringify(db)); }
-        
-        function loadTheme() {
-            const dark = localStorage.getItem('calendar_theme_month') === 'dark';
-            if (dark) { document.documentElement.setAttribute('data-theme', 'dark'); document.getElementById('themeIcon').className = 'fa-regular fa-sun'; }
+      });
+
+      // 2) Các môn học
+      let hasMorningClass = false;
+      COURSES.forEach(c => {
+        c.sessions.forEach((s, idx) => {
+          let match = false;
+          if (s.exactDates) {
+            match = s.exactDates.includes(dateStr);
+          } else if (s.dow === dow && dateStr >= s.from && dateStr <= s.to) {
+            match = true;
+          }
+          if (match) {
+            const isMorning = s.start < '12:00';
+            if (isMorning) hasMorningClass = true;
+            events.push({
+              id: `${c.id}-${idx}-${dateStr}`,
+              layer: s.type, // 'lecture' | 'lab'
+              slot: isMorning ? 'morning' : 'afternoon',
+              title: c.name,
+              shortTitle: `${c.code} • ${c.name}`,
+              code: c.code,
+              subLabel: `${s.label} • ${s.periods}`,
+              timeText: `${s.start}–${s.end}`,
+              start: s.start,
+              end: s.end,
+              course: c,
+              session: s,
+              dateStr,
+            });
+          }
+        });
+      });
+
+      // 3) Đi làm cố định (22/02/2027 – 05/06/2027): Thứ 4, Thứ 6, Thứ 7
+      const inSem = dateStr >= SEM_START && dateStr <= SEM_END;
+      if (inSem && dateStr <= '2027-06-05' && (dow === 3 || dow === 5 || dow === 6)) {
+        const shiftNum = dow === 3 ? 1 : dow === 5 ? 2 : 3;
+        events.push({
+          id: `work-${dateStr}`,
+          layer: 'work',
+          slot: 'afternoon',
+          title: `Đi làm cố định (Ca ${shiftNum})`,
+          subLabel: '4,5 tiếng • Cố định cả kỳ',
+          timeText: '13:00–17:30',
+          start: '13:00',
+          end: '17:30',
+          detail: 'Ca làm chiều cố định (13:00–17:30) vào Thứ 4, Thứ 6, Thứ 7 xuyên suốt từ 22/02 đến 05/06/2027. Tan ca 17:30 về thẳng phòng KTX ăn tối, nghỉ ngơi sớm.',
+          dateStr,
+        });
+      }
+
+      // 4) Sinh hoạt KTX & Tự học (22/02/2027 – 06/06/2027)
+      if (inSem) {
+        if (dow === 7) {
+          // Chủ nhật
+          events.push({
+            id: `ktx-sun-am-${dateStr}`,
+            layer: 'ktx',
+            slot: 'morning',
+            title: 'Ngủ bù thoải mái',
+            subLabel: 'Phục hồi năng lượng cuối tuần',
+            timeText: '07:30–10:30',
+            start: '07:30',
+            end: '10:30',
+            detail: 'Chủ nhật nghỉ ngơi tuyệt đối buổi sáng, ngủ bù và ăn sáng muộn để tái tạo năng lượng cho tuần mới.',
+            dateStr,
+          });
+          events.push({
+            id: `ktx-sun-pm-${dateStr}`,
+            layer: 'ktx',
+            slot: 'afternoon',
+            title: 'Tự do cá nhân (ôn nhẹ 45p nếu cần)',
+            subLabel: 'Dọn phòng KTX / Gặp bạn bè',
+            timeText: '13:30–17:00',
+            start: '13:30',
+            end: '17:00',
+            detail: 'Thời gian tự do cá nhân, có thể luyện code Tin học cơ sở 2 nhẹ nhàng 45 phút nếu muốn.',
+            dateStr,
+          });
+          events.push({
+            id: `ktx-sun-ev-${dateStr}`,
+            layer: 'ktx',
+            slot: 'evening',
+            title: 'Soạn sách vở & ngủ trước 23h',
+            subLabel: 'Chuẩn bị cho tuần mới',
+            timeText: '19:30–23:00',
+            start: '19:30',
+            end: '23:00',
+            detail: 'Kiểm tra lại lịch học tuần sau, soạn giáo trình và đi ngủ sớm trước 23:00.',
+            dateStr,
+          });
+        } else {
+          // Thứ 2 -> Thứ 7
+          if (!hasMorningClass) {
+            events.push({
+              id: `ktx-sleepin-${dateStr}`,
+              layer: 'ktx',
+              slot: 'morning',
+              title: 'Ngủ nướng thoải mái & ăn sáng muộn',
+              subLabel: 'Không có tiết sáng',
+              timeText: '07:30–10:00',
+              start: '07:30',
+              end: '10:00',
+              detail: 'Buổi sáng trống hoàn toàn, bạn được ngủ nướng tới 8h30–9h30, dậy ăn sáng muộn thong thả ở KTX.',
+              dateStr,
+            });
+          } else {
+            events.push({
+              id: `ktx-nap-${dateStr}`,
+              layer: 'ktx',
+              slot: 'noon',
+              title: 'Về KTX ăn trưa & ngủ trưa 45p',
+              subLabel: 'Trạm sạc năng lượng (2h20p)',
+              timeText: '10:40–13:00',
+              start: '10:40',
+              end: '13:00',
+              detail: 'Tan học sáng lúc 10:40, về phòng KTX ăn trưa và ngủ trưa bắt buộc 30–45 phút để tỉnh táo trước ca chiều 13:00.',
+              dateStr,
+            });
+          }
+
+          // Buổi tối T2–T7
+          if (dow === 1 || dow === 2 || dow === 4) {
+            const studyHint = dow === 1 ? 'Ôn từ vựng Tiếng Anh' : dow === 2 ? 'Luyện code / Ôn bài' : 'Làm bài tập Vật lý 1';
+            events.push({
+              id: `ktx-study-${dateStr}`,
+              layer: 'ktx',
+              slot: 'evening',
+              title: `Tự học 90p (${studyHint})`,
+              subLabel: 'Giải quyết bài tập trong ngày',
+              timeText: '19:30–21:00',
+              start: '19:30',
+              end: '21:00',
+              detail: 'Chỉ cần tập trung đúng 90 phút để xử lý bài tập của môn vừa học trong ngày rồi đóng sách.',
+              dateStr,
+            });
+            events.push({
+              id: `ktx-relax-${dateStr}`,
+              layer: 'ktx',
+              slot: 'evening',
+              title: 'Thư giãn & ngủ sớm trước 23h',
+              subLabel: 'Chơi game / Xem phim / Nghỉ ngơi',
+              timeText: '21:00–23:00',
+              start: '21:00',
+              end: '23:00',
+              detail: 'Ngắt hẳn việc học sau 21:00, thư giãn thoải mái tại KTX và ngủ trước 23:00.',
+              dateStr,
+            });
+          } else if (dow === 3) {
+            events.push({
+              id: `ktx-wed-ev-${dateStr}`,
+              layer: 'ktx',
+              slot: 'evening',
+              title: 'Về KTX ăn tối, nghỉ ngơi hoàn toàn & ngủ sớm',
+              subLabel: 'Xả hơi sau ca làm chiều T4',
+              timeText: '17:45–23:00',
+              start: '17:45',
+              end: '23:00',
+              detail: 'Tan ca lúc 17:30, về phòng KTX ăn tối, tắm rửa và nghỉ ngơi hoàn toàn, không ép học tối.',
+              dateStr,
+            });
+          } else if (dow === 5 || dow === 6) {
+            events.push({
+              id: `ktx-wknd-ev-${dateStr}`,
+              layer: 'ktx',
+              slot: 'evening',
+              title: 'Tối tự do: Đi chơi / Giải trí cuối tuần',
+              subLabel: 'Về KTX trước giờ đóng cổng',
+              timeText: '17:45–23:00',
+              start: '17:45',
+              end: '23:00',
+              detail: 'Tối cuối tuần hoàn toàn tự do để tụ tập bạn bè, đi chơi, ăn uống và giải trí.',
+              dateStr,
+            });
+          }
         }
-        function saveTheme(dark) { localStorage.setItem('calendar_theme_month', dark ? 'dark' : 'light'); }
+      }
 
-        function renderCalendar() {
-            const grid = document.getElementById('daysGrid'); grid.innerHTML = '';
-            const year = currentDate.getFullYear(); const month = currentDate.getMonth();
-            const monthNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'];
-            document.getElementById('monthTitle').textContent = `${monthNames[month]}, ${year}`;
+      return events;
+    }
 
-            let firstDayIndex = new Date(year, month, 1).getDay() - 1; if (firstDayIndex === -1) firstDayIndex = 6;
-            const lastDay = new Date(year, month + 1, 0).getDate();
-            const todayStr = new Date().toLocaleDateString('en-CA');
+    function getFilteredEvents(dateStr) {
+      return getEventsForDate(dateStr).filter(ev => state.layers[ev.layer]);
+    }
 
-            for (let i = 0; i < firstDayIndex; i++) grid.innerHTML += `<div class="day-box empty"></div>`;
-            for (let i = 1; i <= lastDay; i++) {
-                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
-                const events = db[dateStr] || [];
-                let dotsHtml = '';
-                if (events.length > 0) {
-                    const types = new Set(events.map(e => e.type));
-                    dotsHtml = `<div class="event-dots">`;
-                    ['uni', 'goal', 'health', 'money', 'other'].forEach(t => { if(types.has(t)) dotsHtml += `<div class="dot dot-${t}"></div>`; });
-                    dotsHtml += `</div>`;
-                }
-                const activeClass = dateStr === selectedDateStr ? 'active' : '';
-                const todayClass = dateStr === todayStr ? 'today' : '';
-                grid.innerHTML += `<div class="day-box ${activeClass} ${todayClass}" onclick="selectDate('${dateStr}')"><span class="day-number">${i}</span>${dotsHtml}</div>`;
-            }
+    // =========================================================================
+    // 4. STYLE HELPERS CHO TỪNG LAYER
+    // =========================================================================
+    function getEventStyle(layer) {
+      switch (layer) {
+        case 'lecture':
+          return {
+            card: 'bg-indigo-50/90 hover:bg-indigo-100/90 border-l-4 border-l-indigo-600 border border-indigo-200 text-indigo-950',
+            badge: 'bg-indigo-600 text-white',
+            pill: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            label: 'Học Lý thuyết',
+          };
+        case 'lab':
+          return {
+            card: 'bg-rose-50/95 hover:bg-rose-100/95 border-l-4 border-l-rose-600 border border-rose-200 text-rose-950',
+            badge: 'bg-rose-600 text-white',
+            pill: 'bg-rose-100 text-rose-800 border-rose-200',
+            label: 'Thực hành / Thí nghiệm bắt buộc',
+          };
+        case 'work':
+          return {
+            card: 'bg-amber-50/95 hover:bg-amber-100/95 border-l-4 border-l-amber-500 border border-amber-200 text-amber-950',
+            badge: 'bg-amber-500 text-white',
+            pill: 'bg-amber-100 text-amber-900 border-amber-200',
+            label: 'Đi làm cố định (13:00–17:30)',
+          };
+        case 'ktx':
+          return {
+            card: 'bg-emerald-50/80 hover:bg-emerald-100/80 border-l-4 border-l-emerald-500 border border-emerald-200 text-emerald-950',
+            badge: 'bg-emerald-600 text-white',
+            pill: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            label: 'Sinh hoạt KTX & Tự học',
+          };
+        case 'milestone':
+          return {
+            card: 'bg-red-50 hover:bg-red-100 border-l-4 border-l-red-600 border border-red-200 text-red-950',
+            badge: 'bg-red-600 text-white',
+            pill: 'bg-red-600 text-white border-red-700',
+            label: 'Mốc ĐKMH & Học vụ',
+          };
+      }
+    }
+
+    // Lưu map sự kiện đang hiển thị để mở popup chi tiết khi click
+    let renderedEventsMap = {};
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS (LAYERS, WEEK, DAY, MONTH)
+    // =========================================================================
+    function renderLayerToggles() {
+      const container = document.getElementById('layer-toggles');
+      const labelHtml = `<span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Lớp hiển thị:</span>`;
+      const buttonsHtml = LAYERS.map(l => {
+        const active = state.layers[l.key];
+        const cls = active
+          ? `${l.activeClass} border font-semibold`
+          : 'bg-slate-50 text-slate-400 border border-slate-200 line-through';
+        return `
+          <button onclick="toggleLayer('${l.key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs transition cursor-pointer ${cls}">
+            <span class="w-2 h-2 rounded-full ${active ? l.dot : 'bg-slate-300'}"></span>
+            ${l.label}
+          </button>
+        `;
+      }).join('');
+      container.innerHTML = labelHtml + buttonsHtml;
+    }
+
+    function updateViewTabs() {
+      ['week', 'day', 'month'].forEach(v => {
+        const btn = document.getElementById(`btn-view-${v}`);
+        if (state.view === v) {
+          btn.className = 'view-tab px-3.5 py-1.5 rounded-lg text-sm font-bold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer';
+        } else {
+          btn.className = 'view-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
         }
+      });
+    }
 
-        function renderAgenda() {
-            const events = db[selectedDateStr] || [];
-            const [y, m, d] = selectedDateStr.split('-');
-            const dayName = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(y, m - 1, d).getDay()];
-            document.getElementById('selectedDateDisplay').innerHTML = `${d}/${m}/${y} <small>${dayName}</small>`;
+    function render() {
+      renderedEventsMap = {};
+      updateViewTabs();
+      renderLayerToggles();
+      updateChecklistBadge();
 
-            const list = document.getElementById('agendaList');
-            if (events.length === 0) {
-                list.innerHTML = `<div class="empty-state"><i class="fa-regular fa-folder-open"></i><p>Bạn không có lịch học nào.<br/>Dành thời gian nghỉ ngơi nhé!</p></div>`; return;
-            }
+      if (state.view === 'week') renderWeekView();
+      else if (state.view === 'day') renderDayView();
+      else renderMonthView();
+    }
 
-            let html = '';
-            events.forEach((ev, index) => {
-                const icon = TYPE_ICONS[ev.type] || 'fa-puzzle-piece';
-                const cls = TYPE_CLASSES[ev.type] || 'other';
-                
-                let detailsHtml = '';
-                const groupData = ev.nhóm || ev.group || ev.lớp;
-                const roomData = ev.phòng || ev.room; 
-                
-                if (groupData || roomData) {
-                    detailsHtml = `<div class="ag-details">`;
-                    if (groupData) detailsHtml += `<span><i class="fa-solid fa-users"></i> Lớp/Nhóm: <strong>${groupData}</strong></span>`;
-                    if (roomData) detailsHtml += `<span><i class="fa-solid fa-location-dot"></i> Phòng: <strong>${roomData}</strong></span>`;
-                    detailsHtml += `</div>`;
-                }
+    // -------------------- WEEK VIEW --------------------
+    function renderWeekView() {
+      const monday = getMonday(state.currentDate);
+      const sunday = addDays(monday, 6);
+      const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+      const weekNum = getHK2WeekNumber(monday);
 
-                html += `
-                    <div class="agenda-card ${cls}">
-                        <i class="fa-regular fa-circle-xmark ag-delete" onclick="deleteEvent('${selectedDateStr}', ${index})"></i>
-                        <div class="ag-time"><i class="fa-regular fa-clock"></i> ${ev.time || 'Cả ngày'}</div>
-                        <div class="ag-title"><span class="type-icon"><i class="fa-solid ${icon}"></i></span>${ev.title}</div>
-                        ${detailsHtml}
-                    </div>
+      // Header title & phase badge
+      document.getElementById('nav-title').textContent = weekNum
+        ? `Tuần ${weekNum} HK2 • ${formatShortVN(monday)} – ${formatVN(sunday)}`
+        : `Tuần ${formatShortVN(monday)} – ${formatVN(sunday)}`;
+
+      const badgeEl = document.getElementById('nav-badge');
+      if (weekNum) {
+        badgeEl.classList.remove('hidden');
+        if (weekNum <= 7) {
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+          badgeEl.textContent = 'Giai đoạn 1: Nhàn (Chỉ 3 môn)';
+        } else {
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200';
+          badgeEl.textContent = 'Giai đoạn 2: Cao điểm (Cuốn chiếu 7 môn)';
+        }
+        document.getElementById('nav-subtitle').textContent = 'Bấm vào bất kỳ ô môn học hoặc ngày nào để xem chi tiết • Dữ liệu chuẩn HK2 (2026–2027)';
+      } else {
+        badgeEl.classList.add('hidden');
+        document.getElementById('nav-subtitle').textContent = 'Ngoài thời gian học HK2 (22/02/2027 – 05/06/2027)';
+      }
+
+      // Compute Week Quick Stats (from all events regardless of filter so user always sees true load)
+      let classCount = 0;
+      let labCount = 0;
+      let workHours = 0;
+      let sleepInCount = 0;
+
+      days.forEach(d => {
+        const allEvs = getEventsForDate(d);
+        allEvs.forEach(ev => {
+          if (ev.layer === 'lecture') classCount++;
+          if (ev.layer === 'lab') { classCount++; labCount++; }
+          if (ev.layer === 'work') workHours += 4.5;
+          if (ev.id.startsWith('ktx-sleepin-') || ev.id.startsWith('ktx-sun-am-')) sleepInCount++;
+        });
+      });
+
+      document.getElementById('stats-bar').innerHTML = `
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800">
+          <span>📚</span> <span><strong>${classCount}</strong> buổi học${labCount ? ` (${labCount} TH/TN)` : ''}</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+          <span>💼</span> <span><strong>${workHours}h</strong> đi làm</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+          <span>😴</span> <span><strong>${sleepInCount}</strong> sáng ngủ nướng</span>
+        </div>
+      `;
+
+      const slots = [
+        { key: 'morning', label: 'Sáng', sub: '07:00 – 10:40' },
+        { key: 'noon', label: 'Trưa KTX', sub: '10:40 – 13:00' },
+        { key: 'afternoon', label: 'Chiều', sub: '13:00 – 17:30' },
+        { key: 'evening', label: 'Tối KTX', sub: '17:30 – 23:00' },
+      ];
+
+      let html = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="min-w-[960px]">
+            <!-- Day Headers -->
+            <div class="grid grid-cols-[112px_repeat(7,minmax(0,1fr))] border-b border-slate-200 bg-slate-50/80">
+              <div class="p-3 text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center border-r border-slate-200">
+                Khung giờ
+              </div>
+              ${days.map(d => {
+                const dow = getIsoDow(d);
+                const isSun = dow === 7;
+                const ms = getFilteredEvents(d).filter(e => e.layer === 'milestone');
+                ms.forEach(e => renderedEventsMap[e.id] = e);
+                return `
+                  <div class="p-2.5 border-r last:border-r-0 border-slate-200 text-center ${isSun ? 'bg-emerald-50/40' : ''}">
+                    <button onclick="openDay('${d}')" class="group inline-flex flex-col items-center cursor-pointer">
+                      <span class="text-xs font-bold uppercase ${isSun ? 'text-emerald-700' : 'text-slate-500'} group-hover:text-indigo-600">${DOW_NAMES[dow % 7]}</span>
+                      <span class="mt-0.5 text-sm font-extrabold text-slate-900 group-hover:text-indigo-600">${formatShortVN(d)}</span>
+                    </button>
+                    ${ms.map(e => `
+                      <div onclick="openEventDetail('${e.id}')" class="mt-1.5 px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold leading-tight cursor-pointer hover:bg-red-700 transition shadow-xs">
+                        📌 ${e.title}
+                      </div>
+                    `).join('')}
+                  </div>
                 `;
-            });
-            list.innerHTML = html;
-        }
+              }).join('')}
+            </div>
 
-        function selectDate(dateStr) { selectedDateStr = dateStr; renderCalendar(); renderAgenda(); }
-        function changeMonth(step) {
-            currentDate.setMonth(currentDate.getMonth() + step);
-            selectedDateStr = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-01`;
-            renderCalendar(); renderAgenda();
-        }
+            <!-- 4 Time Slot Rows -->
+            ${slots.map(slot => `
+              <div class="grid grid-cols-[112px_repeat(7,minmax(0,1fr))] border-b last:border-b-0 border-slate-200">
+                <div class="p-3 border-r border-slate-200 bg-slate-50/50 flex flex-col justify-center items-center text-center">
+                  <span class="text-xs font-extrabold text-slate-700">${slot.label}</span>
+                  <span class="text-[11px] font-medium text-slate-400 mt-0.5">${slot.sub}</span>
+                </div>
+                ${days.map(d => {
+                  const evs = getFilteredEvents(d).filter(e => e.slot === slot.key);
+                  evs.forEach(e => renderedEventsMap[e.id] = e);
+                  const isSun = getIsoDow(d) === 7;
+                  return `
+                    <div class="p-2 border-r last:border-r-0 border-slate-100 min-h-[96px] flex flex-col gap-1.5 ${isSun ? 'bg-emerald-50/20' : ''}">
+                      ${evs.length === 0
+                        ? `<div class="flex-1 flex items-center justify-center text-[11px] text-slate-300 select-none">—</div>`
+                        : evs.map(ev => {
+                            const st = getEventStyle(ev.layer);
+                            return `
+                              <div onclick="openEventDetail('${ev.id}')" class="p-2 rounded-xl transition cursor-pointer shadow-2xs ${st.card}">
+                                <div class="flex items-center justify-between gap-1 mb-0.5">
+                                  <span class="text-[10px] font-bold opacity-80">${ev.timeText}</span>
+                                  ${ev.code ? `<span class="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-white/70">${ev.code}</span>` : ''}
+                                </div>
+                                <div class="text-xs font-bold leading-snug">${ev.title}</div>
+                                ${ev.subLabel ? `<div class="text-[11px] opacity-80 mt-0.5 leading-tight">${ev.subLabel}</div>` : ''}
+                              </div>
+                            `;
+                          }).join('')
+                      }
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
 
-        function deleteEvent(dateStr, index) {
-            if (confirm('Bạn có chắc muốn xóa lịch này?')) {
-                db[dateStr].splice(index, 1); if (db[dateStr].length === 0) delete db[dateStr];
-                saveData(); renderCalendar(); renderAgenda(); showToast('Đã xóa lịch');
-            }
-        }
+      document.getElementById('view-container').innerHTML = html;
+    }
 
-        function openModal() {
-            document.getElementById('evTitle').value = ''; document.getElementById('evTime').value = '';
-            document.getElementById('evType').value = 'uni'; document.getElementById('evGroup').value = ''; document.getElementById('evRoom').value = '';
-            document.getElementById('eventModal').style.display = 'flex';
-        }
-        function closeModal() { document.getElementById('eventModal').style.display = 'none'; }
+    // -------------------- DAY VIEW --------------------
+    function renderDayView() {
+      const d = state.currentDate;
+      const dow = getIsoDow(d);
+      const weekNum = getHK2WeekNumber(d);
+      const allEvs = getEventsForDate(d);
+      const filteredEvs = getFilteredEvents(d);
+      filteredEvs.forEach(e => renderedEventsMap[e.id] = e);
 
-        function saveEvent() {
-            const title = document.getElementById('evTitle').value.trim();
-            const time = document.getElementById('evTime').value.trim() || 'Cả ngày';
-            const type = document.getElementById('evType').value;
-            const group = document.getElementById('evGroup').value.trim();
-            const room = document.getElementById('evRoom').value.trim();
+      document.getElementById('nav-title').textContent = `${DOW_NAMES[dow % 7]}, ngày ${formatVN(d)}`;
+      const badgeEl = document.getElementById('nav-badge');
+      if (weekNum) {
+        badgeEl.classList.remove('hidden');
+        badgeEl.className = weekNum <= 7
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200';
+        badgeEl.textContent = `Tuần ${weekNum} HK2 • ${weekNum <= 7 ? 'GĐ 1 (Nhàn)' : 'GĐ 2 (Cao điểm)'}`;
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+      document.getElementById('nav-subtitle').textContent = 'Trục thời gian chi tiết từ 06:00 đến 23:00 • Bấm vào từng khối để xem chi tiết';
 
-            if (!title) return showToast('Vui lòng nhập tên công việc!', true);
-            if (!db[selectedDateStr]) db[selectedDateStr] = [];
-            
-            // Lấy giờ bắt đầu từ chuỗi thời gian để phục vụ nhắc nhở
-            let timeStart = null;
-            if (time && time.includes('-')) {
-                const start = time.split('-')[0].trim();
-                if (/^\d{1,2}:\d{2}$/.test(start)) timeStart = start;
-            } else if (time && /^\d{1,2}:\d{2}$/.test(time)) {
-                timeStart = time;
-            }
+      // Calculate daily hours
+      let studyMins = 0, workMins = 0, ktxMins = 0;
+      allEvs.forEach(e => {
+        const dur = timeToMinutes(e.end) - timeToMinutes(e.start);
+        if (e.layer === 'lecture' || e.layer === 'lab') studyMins += dur;
+        else if (e.layer === 'work') workMins += dur;
+        else if (e.layer === 'ktx') ktxMins += dur;
+      });
 
-            const newEvent = { title, time, type };
-            if (group) newEvent.nhóm = group;
-            if (room) newEvent.phòng = room;
-            if (timeStart) newEvent.timeStart = timeStart;
+      const fmtH = m => (m / 60).toFixed(1).replace('.0', '') + 'h';
+      document.getElementById('stats-bar').innerHTML = `
+        <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800">📚 Học trên trường: <strong>${fmtH(studyMins)}</strong></div>
+        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">💼 Đi làm: <strong>${fmtH(workMins)}</strong></div>
+        <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">🏠 KTX / Nghỉ / Tự học: <strong>${fmtH(ktxMins)}</strong></div>
+      `;
 
-            db[selectedDateStr].push(newEvent);
-            saveData(); closeModal(); renderCalendar(); renderAgenda(); showToast('Đã lưu thành công!');
-        }
+      // Timeline config: 06:00 -> 23:00 = 17 hours, 56px per hour
+      const START_HOUR = 6;
+      const END_HOUR = 23;
+      const PX_PER_HOUR = 56;
+      const totalHeight = (END_HOUR - START_HOUR) * PX_PER_HOUR;
 
-        function toggleTheme() {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
-            document.getElementById('themeIcon').className = isDark ? 'fa-regular fa-moon' : 'fa-regular fa-sun';
-            saveTheme(!isDark);
-        }
+      const milestones = filteredEvs.filter(e => e.layer === 'milestone');
+      const timedEvents = filteredEvs.filter(e => e.layer !== 'milestone');
 
-        function exportData() {
-            const blob = new Blob([JSON.stringify({ version: '1.0', exportedAt: new Date().toISOString(), events: db }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = `lich_hoc_${new Date().toISOString().slice(0,10)}.json`;
-            a.click(); URL.revokeObjectURL(a.href); showToast('Đã xuất dữ liệu (File .json)');
-        }
+      const hoursHtml = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => {
+        const h = START_HOUR + i;
+        const top = i * PX_PER_HOUR;
+        return `
+          <div class="absolute left-0 right-0 flex items-start pointer-events-none" style="top: ${top}px;">
+            <span class="w-14 pr-3 text-right text-xs font-semibold text-slate-400 -mt-2">${String(h).padStart(2, '0')}:00</span>
+            <div class="flex-1 border-t border-slate-100"></div>
+          </div>
+        `;
+      }).join('');
 
-        function importData(event) {
-            const file = event.target.files[0]; if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.events && typeof data.events === 'object') {
-                        if (confirm(`Bạn có muốn tải dữ liệu này lên không? Dữ liệu hiện tại sẽ bị xóa sạch.`)) {
-                            db = data.events; saveData(); renderCalendar(); renderAgenda(); showToast(`Đã đồng bộ dữ liệu thành công!`);
-                        }
-                    } else showToast('File định dạng không hợp lệ!', true);
-                } catch (_) { showToast('Lỗi đọc file!', true); }
-            };
-            reader.readAsText(file); event.target.value = '';
-        }
+      const blocksHtml = timedEvents.map(ev => {
+        const startMin = Math.max(timeToMinutes(ev.start), START_HOUR * 60);
+        const endMin = Math.min(timeToMinutes(ev.end), END_HOUR * 60);
+        const top = ((startMin - START_HOUR * 60) / 60) * PX_PER_HOUR;
+        const height = Math.max(((endMin - startMin) / 60) * PX_PER_HOUR - 4, 38);
+        const st = getEventStyle(ev.layer);
 
-        function clearAll() { if (confirm('Bạn có chắc muốn xóa TẤT CẢ lịch trình? Hành động này không thể hoàn tác.')) { db = {}; saveData(); renderCalendar(); renderAgenda(); showToast('Đã xóa trắng lịch trình'); } }
+        return `
+          <div onclick="openEventDetail('${ev.id}')"
+               class="absolute left-16 right-3 rounded-xl px-3.5 py-2 cursor-pointer transition shadow-xs overflow-hidden flex flex-col justify-center ${st.card}"
+               style="top: ${top + 2}px; height: ${height}px;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold truncate">${ev.title}</span>
+              <span class="text-xs font-bold opacity-85 shrink-0">${ev.timeText}</span>
+            </div>
+            ${height >= 50 && ev.subLabel ? `<div class="text-xs opacity-80 truncate mt-0.5">${ev.subLabel}</div>` : ''}
+          </div>
+        `;
+      }).join('');
 
-        let toastTimer;
-        function showToast(msg, isError = false) {
-            const el = document.getElementById('toast'); el.textContent = msg;
-            el.className = 'toast' + (isError ? ' error' : '') + ' show';
-            clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-        }
-        
-        // ============================================================
-        // THÔNG BÁO ĐẨY TỰ ĐỘNG (PUSH NOTIFICATION) – HỖ TRỢ iOS
-        // ============================================================
-        let reminderInterval = null;
+      const summaryListHtml = filteredEvs.length === 0
+        ? `<p class="text-sm text-slate-400">Không có sự kiện nào trong ngày này.</p>`
+        : filteredEvs.map(ev => {
+            const st = getEventStyle(ev.layer);
+            return `
+              <div onclick="openEventDetail('${ev.id}')" class="p-3 rounded-xl cursor-pointer transition ${st.card}">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold">${ev.timeText}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${st.badge}">${st.label}</span>
+                </div>
+                <div class="text-sm font-bold mt-1">${ev.title}</div>
+                ${ev.subLabel ? `<div class="text-xs opacity-80 mt-0.5">${ev.subLabel}</div>` : ''}
+              </div>
+            `;
+          }).join('');
 
-        async function requestNotificationPermission() {
-            if (!('Notification' in window)) return false;
-            if (Notification.permission === 'granted') return true;
-            if (Notification.permission === 'denied') return false;
-            const result = await Notification.requestPermission();
-            return result === 'granted';
-        }
+      document.getElementById('view-container').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Left: Vertical Timeline -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            ${milestones.length ? `
+              <div class="mb-4 space-y-2">
+                ${milestones.map(m => `
+                  <div onclick="openEventDetail('${m.id}')" class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 flex items-center justify-between cursor-pointer hover:bg-red-100 transition">
+                    <span class="text-sm font-bold">📌 Mốc học vụ: ${m.title}</span>
+                    <span class="text-xs font-semibold underline">Xem chi tiết</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="relative w-full" style="height: ${totalHeight + 20}px;">
+              ${hoursHtml}
+              ${blocksHtml}
+            </div>
+          </div>
 
-        // Hiển thị thông báo ưu tiên qua Service Worker (để chạy ngầm trên iOS)
-        function showPushNotification(title, body, type) {
-            if (!('Notification' in window) || Notification.permission !== 'granted') return;
-            
-            // Nếu có Service Worker đang điều khiển, gửi message để hiển thị
-            if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({
-                    type: 'SHOW_NOTIFICATION',
-                    title: title,
-                    body: body,
-                    icon: '🔔'
-                });
-                showToast(`🔔 Nhắc nhở: ${title}`);
-            } else {
-                // Fallback: dùng Notification API trực tiếp (vẫn hiển thị nhưng không chạy nền tốt trên iOS)
-                try {
-                    new Notification(title, { body, icon: '🔔' });
-                    showToast(`🔔 Nhắc nhở: ${title}`);
-                } catch(e) {
-                    console.log('Lỗi hiển thị thông báo:', e);
-                }
-            }
-        }
+          <!-- Right: Daily Summary & Rhythm -->
+          <div class="space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+              <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider mb-3">Danh sách khối trong ngày</h3>
+              <div class="space-y-2.5">${summaryListHtml}</div>
+            </div>
+            <div class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm">
+              <h4 class="text-sm font-bold mb-2">💡 Nguyên tắc giữ sức KTX</h4>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+                <li>Tan học sáng 10:40 → về KTX ăn trưa và ngủ trưa 30–45p trước khi vào ca 13:00.</li>
+                <li>Tan ca làm 17:30 → về thẳng KTX trước giờ cao điểm, tuyệt đối không làm ca đêm.</li>
+                <li>Mỗi tối chỉ tự học đúng 90p (19:30–21:00) rồi đóng sách, ngủ trước 23:00.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
 
-        function checkReminders() {
-            const now = new Date();
-            const todayStr = now.toLocaleDateString('en-CA');
-            const currentHour = now.getHours().toString().padStart(2,'0');
-            const currentMinute = now.getMinutes().toString().padStart(2,'0');
-            const timeNow = `${currentHour}:${currentMinute}`;
+    // -------------------- MONTH VIEW --------------------
+    function renderMonthView() {
+      const dt = parseDate(state.currentDate);
+      const year = dt.getFullYear();
+      const month = dt.getMonth(); // 0..11
 
-            const events = db[todayStr] || [];
-            events.forEach((ev, index) => {
-                // Nếu chưa có timeStart, thử parse từ time
-                if (!ev.timeStart && ev.time) {
-                    let start = null;
-                    if (ev.time.includes('-')) {
-                        const s = ev.time.split('-')[0].trim();
-                        if (/^\d{1,2}:\d{2}$/.test(s)) start = s;
-                    } else if (/^\d{1,2}:\d{2}$/.test(ev.time)) {
-                        start = ev.time;
-                    }
-                    if (start) {
-                        ev.timeStart = start;
-                        saveData();
-                    }
-                }
+      document.getElementById('nav-title').textContent = `Tháng ${String(month + 1).padStart(2, '0')} / ${year}`;
+      document.getElementById('nav-badge').classList.add('hidden');
+      document.getElementById('nav-subtitle').textContent = 'Bấm vào bất kỳ ngày nào để nhảy sang Chế độ NGÀY chi tiết • Hỗ trợ từ 12/2026 đến 06/2027';
 
-                if (ev.timeStart && ev.timeStart === timeNow) {
-                    const lastNotified = ev._notifiedTime || 0;
-                    if (Date.now() - lastNotified < 5 * 60 * 1000) return;
-                    showPushNotification(`⏰ ${ev.title}`, `Bắt đầu lúc ${ev.timeStart}`, ev.type);
-                    ev._notifiedTime = Date.now();
-                    saveData();
-                }
-            });
-        }
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startDow = firstDay.getDay() === 0 ? 7 : firstDay.getDay(); // 1..7
+      const totalDays = lastDay.getDate();
 
-        // Đăng ký Service Worker để nhận thông báo nền
-        async function registerServiceWorker() {
-            if ('serviceWorker' in navigator) {
-                try {
-                    const registration = await navigator.serviceWorker.register('/service-worker.js');
-                    console.log('✅ Service Worker registered:', registration);
-                    return registration;
-                } catch (err) {
-                    console.warn('❌ Service Worker registration failed:', err);
-                    return null;
-                }
-            }
-            return null;
-        }
+      // Monthly stats
+      let mClass = 0, mLab = 0, mWork = 0, mMs = 0;
+      for (let i = 1; i <= totalDays; i++) {
+        const ds = formatDate(new Date(year, month, i));
+        getEventsForDate(ds).forEach(e => {
+          if (e.layer === 'lecture') mClass++;
+          if (e.layer === 'lab') mLab++;
+          if (e.layer === 'work') mWork++;
+          if (e.layer === 'milestone') mMs++;
+        });
+      }
 
-        async function initReminders() {
-            const granted = await requestNotificationPermission();
-            if (!granted) {
-                console.log('❌ Thông báo không được cấp quyền.');
-                return;
-            }
-            console.log('✅ Thông báo đã được cấp quyền.');
-            
-            // Đăng ký Service Worker (nếu chưa)
-            await registerServiceWorker();
-            
-            // Kiểm tra ngay lập tức
-            checkReminders();
-            // Kiểm tra mỗi 30 giây
-            if (reminderInterval) clearInterval(reminderInterval);
-            reminderInterval = setInterval(checkReminders, 30000);
-        }
+      document.getElementById('stats-bar').innerHTML = `
+        <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-800">📚 ${mClass} buổi LT</div>
+        <div class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">🔬 ${mLab} buổi TH/TN</div>
+        <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">💼 ${mWork} ca làm (${mWork * 4.5}h)</div>
+        ${mMs ? `<div class="px-3 py-1.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-800">📌 ${mMs} mốc học vụ</div>` : ''}
+      `;
 
-        // ============================================================
-        // Đóng Modal khi bấm vùng ngoài
-        // ============================================================
-        document.getElementById('eventModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeModal(); });
+      // Build calendar cells
+      const cells = [];
+      for (let i = 1; i < startDow; i++) cells.push(null);
+      for (let i = 1; i <= totalDays; i++) cells.push(formatDate(new Date(year, month, i)));
+      while (cells.length % 7 !== 0) cells.push(null);
 
-        // ============================================================
-        // KHỞI TẠO
-        // ============================================================
-        function init() {
-            loadTheme();
-            if (!loadData()) { db = JSON.parse(JSON.stringify(SAMPLE_DATA)); saveData(); }
-            
-            const keys = Object.keys(db).sort();
-            if (keys.length > 0) { selectedDateStr = keys[0]; }
-            currentDate = new Date(parseInt(selectedDateStr.split('-')[0]), parseInt(selectedDateStr.split('-')[1]) - 1, 1);
-            
-            renderCalendar(); renderAgenda();
-            
-            // Bắt đầu nhắc nhở tự động
-            initReminders();
-        }
-        init();
-    </script>
+      const gridHtml = cells.map(ds => {
+        if (!ds) return `<div class="min-h-[108px] bg-slate-50/60 border-r border-b border-slate-100"></div>`;
+        const dayNum = Number(ds.split('-')[2]);
+        const evs = getFilteredEvents(ds).filter(e => e.layer !== 'ktx'); // Giữ lịch tháng gọn gàng, ưu tiên Học/TH/Làm/Mốc
+        const isSelected = ds === state.currentDate;
+        const isSun = getIsoDow(ds) === 7;
+
+        return `
+          <div onclick="openDay('${ds}')" class="min-h-[112px] p-2 border-r border-b border-slate-200 cursor-pointer hover:bg-indigo-50/40 transition flex flex-col gap-1 ${isSun ? 'bg-emerald-50/20' : 'bg-white'} ${isSelected ? 'ring-2 ring-inset ring-indigo-500' : ''}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold ${isSelected ? 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center' : isSun ? 'text-emerald-700' : 'text-slate-700'}">${dayNum}</span>
+              ${getHK2WeekNumber(ds) && getIsoDow(ds) === 1 ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">T${getHK2WeekNumber(ds)}</span>` : ''}
+            </div>
+            <div class="space-y-1 mt-0.5">
+              ${evs.map(ev => {
+                const st = getEventStyle(ev.layer);
+                const shortLabel = ev.layer === 'work' ? '💼 Đi làm (13h)' : ev.layer === 'milestone' ? `📌 ${ev.title}` : `${ev.code || ''} ${ev.title}`;
+                return `
+                  <div class="px-1.5 py-0.5 rounded text-[10px] font-semibold truncate border ${st.pill}">
+                    ${shortLabel}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('view-container').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <div class="min-w-[700px]">
+            <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200">
+              ${['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'].map((name, idx) => `
+                <div class="py-2.5 text-center text-xs font-extrabold uppercase tracking-wider ${idx === 6 ? 'text-emerald-700' : 'text-slate-500'} border-r last:border-r-0 border-slate-200">
+                  ${name}
+                </div>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-7">
+              ${gridHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. INTERACTIONS & NAVIGATION
+    // =========================================================================
+    function switchView(v) {
+      state.view = v;
+      render();
+    }
+
+    function openDay(dateStr) {
+      state.currentDate = dateStr;
+      state.view = 'day';
+      render();
+    }
+
+    function toggleLayer(key) {
+      state.layers[key] = !state.layers[key];
+      render();
+    }
+
+    function navigate(dir) {
+      if (state.view === 'week') {
+        state.currentDate = addDays(state.currentDate, dir * 7);
+      } else if (state.view === 'day') {
+        state.currentDate = addDays(state.currentDate, dir);
+      } else {
+        const dt = parseDate(state.currentDate);
+        dt.setDate(1);
+        dt.setMonth(dt.getMonth() + dir);
+        // Clamp between Dec 2026 and Jun 2027
+        const minDt = new Date(2026, 11, 1);
+        const maxDt = new Date(2027, 5, 1);
+        if (dt < minDt) state.currentDate = '2026-12-01';
+        else if (dt > maxDt) state.currentDate = '2027-06-01';
+        else state.currentDate = formatDate(dt);
+      }
+      render();
+    }
+
+    function quickJump(target) {
+      if (target === 'dkmh') {
+        state.currentDate = '2026-12-12';
+        state.view = 'month';
+      } else if (target === 'gd1') {
+        state.currentDate = '2027-02-22';
+        state.view = 'week';
+      } else if (target === 'tnly') {
+        state.currentDate = '2027-03-29';
+        state.view = 'week';
+      } else if (target === 'gd2') {
+        state.currentDate = '2027-04-19';
+        state.view = 'week';
+      } else if (target === 'thtin') {
+        state.currentDate = '2027-05-17';
+        state.view = 'week';
+      }
+      render();
+    }
+
+    // =========================================================================
+    // 7. MODALS (EVENT DETAIL & UIS CHECKLIST)
+    // =========================================================================
+    function openEventDetail(id) {
+      const ev = renderedEventsMap[id];
+      if (!ev) return;
+      const st = getEventStyle(ev.layer);
+
+      document.getElementById('detail-tag').className = `inline-block px-2.5 py-0.5 rounded-full text-xs font-bold mb-1.5 ${st.badge}`;
+      document.getElementById('detail-tag').textContent = st.label;
+      document.getElementById('detail-title').textContent = ev.title;
+
+      let bodyHtml = '';
+      if (ev.course) {
+        const c = ev.course;
+        const s = ev.session;
+        const dateRange = s.exactDates
+          ? s.exactDates.map(formatVN).join(', ')
+          : `${formatVN(s.from)} → ${formatVN(s.to)}`;
+
+        bodyHtml = `
+          <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+            <div><span class="text-slate-400 block">Mã học phần</span><strong class="font-mono text-sm text-slate-900">${c.code}</strong></div>
+            <div><span class="text-slate-400 block">Nhóm – Tổ</span><strong class="text-sm text-slate-900">Nhóm ${c.group} • Tổ ${c.subGroup}</strong></div>
+            <div><span class="text-slate-400 block">Lớp trên UIS</span><strong class="font-mono text-slate-900">${c.uisClass}</strong></div>
+            <div><span class="text-slate-400 block">Số tín chỉ / Sĩ số</span><strong class="text-slate-900">${c.credits} TC • ${c.slots} chỗ</strong></div>
+          </div>
+          <div class="space-y-1.5">
+            <p><strong>Khung giờ:</strong> ${ev.timeText} (${s.periods} • ${s.label})</p>
+            <p><strong>Thời gian học:</strong> ${dateRange}</p>
+            <p><strong>Bộ lọc trên UIS:</strong> <span class="font-semibold text-indigo-700">${c.filterType}</span></p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            <strong>Lưu ý học vụ:</strong> ${c.note}
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <p><strong>Ngày:</strong> ${formatVN(ev.dateStr)} • <strong>Khung giờ:</strong> ${ev.timeText}</p>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+            ${ev.detail || ev.subLabel || ''}
+          </div>
+        `;
+      }
+
+      document.getElementById('detail-body').innerHTML = bodyHtml;
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function openChecklistModal() {
+      renderChecklistItems();
+      document.getElementById('checklist-modal').classList.remove('hidden');
+    }
+
+    function renderChecklistItems() {
+      const container = document.getElementById('checklist-items');
+      let checkedCount = 0;
+
+      container.innerHTML = COURSES.map(c => {
+        const checked = !!state.checklist[c.id];
+        if (checked) checkedCount++;
+        const isOtherFilter = c.filterType.includes('CTĐT');
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border transition cursor-pointer ${checked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-white border-slate-200 hover:border-indigo-300'}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${c.id}')" class="mt-1 w-5 h-5 rounded text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${c.priority <= 2 ? 'bg-rose-600 text-white' : c.priority === 8 ? 'bg-slate-600 text-white' : 'bg-indigo-100 text-indigo-800'}">
+                  ${c.priorityLabel}
+                </span>
+                <span class="font-mono text-sm font-extrabold text-slate-900">${c.code}</span>
+                <span class="text-sm font-bold ${checked ? 'line-through text-slate-500' : 'text-slate-900'}">${c.name}</span>
+                <span class="text-xs font-semibold text-slate-500">(${c.credits} TC • ${c.slots} chỗ)</span>
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-800">Nhóm ${c.group} • Tổ ${c.subGroup}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-100 font-mono font-semibold text-slate-800">${c.uisClass}</span>
+                <span class="px-2 py-0.5 rounded font-semibold ${isOtherFilter ? 'bg-amber-100 text-amber-900' : 'bg-blue-50 text-blue-800'}">${c.filterType}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1">${c.scheduleText}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('checklist-summary').textContent = `Đã hoàn thành: ${checkedCount}/${COURSES.length} môn`;
+      updateChecklistBadge();
+    }
+
+    function toggleChecklistItem(id) {
+      state.checklist[id] = !state.checklist[id];
+      localStorage.setItem('ptit_hk2_checklist_v1', JSON.stringify(state.checklist));
+      renderChecklistItems();
+    }
+
+    function resetChecklist() {
+      state.checklist = {};
+      localStorage.removeItem('ptit_hk2_checklist_v1');
+      renderChecklistItems();
+    }
+
+    function updateChecklistBadge() {
+      const done = COURSES.filter(c => state.checklist[c.id]).length;
+      document.getElementById('checklist-badge').textContent = `${done}/${COURSES.length}`;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal('detail-modal');
+        closeModal('checklist-modal');
+      }
+    });
+
+    // Khởi chạy ứng dụng
+    render();
+  </script>
 </body>
 </html>
